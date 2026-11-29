@@ -1,0 +1,10 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inicio · Nutritec</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"></head>
+<body data-page="inicio"><div class="app"><aside id="sidebar"></aside><div class="main"><header class="top" id="topbar"></header>
+<main>
+<section class="hero"><h1 class="big">¡Bienvenida,<br><span id="nombre"></span>!</h1><p>Cuida tu salud, alcanza tu mejor versión.</p><div class="quick-actions"><a class="btn" href="agendar.html">📅 Registrar cita</a><a class="btn out" href="puntos.html">⭐ Agregar actividad</a><a class="btn out" href="estudiantes.html">👥 Consultar estudiantes</a><a class="btn out" href="reportes.html">📊 Generar reporte</a></div></section>
+<section class="card-grid" id="stats"></section>
+<section class="card"><h2>Actividad reciente</h2><ul class="activity-list" id="actividad"></ul></section>
+<section class="card"><div class="lince-panel"><img class="mascot" src="lince.png" alt="Lince Racha" onerror="this.remove()"><div><h2>🐾 Lince Racha</h2><p>Nivel: <b id="linceNivel"></b> · Racha: <b id="linceRacha"></b> días</p><p id="linceMsg"></p><a class="btn out" href="lince.html">Ver evolución</a></div></div></section>
+<section class="card next" id="proxima"></section>
+</main></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase.js"></script><script src="storage.js"></script><script src="app.js"></script></body></html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Puntos y recompensas · Nutritec</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"></head>
+<body data-page="puntos"><div class="app"><aside id="sidebar"></aside><div class="main"><header class="top" id="topbar"></header>
+<main>
+<section class="card"><h1 style="margin-bottom:16px">⭐ Puntos y recompensas</h1>
+<h3>Reglas de puntos</h3>
+<ul class="activity-list">
+<li>Asistir a una cita: <b>10 puntos</b></li>
+<li>Completar actividades de nutrición: <b>15 puntos</b></li>
+<li>Participar en reciclaje: <b>12 puntos</b></li>
+</ul>
+<h3 style="margin-top:16px; display:none" id="secCompletar">Completar actividad</h3>
+<div class="quick-actions" id="btnsCompletar" style="display:none">
+<button class="btn" onclick="completar('Actividad de nutrición',15)">🥗 Actividad de nutrición (+15)</button>
+<button class="btn" onclick="completar('Reciclaje',12)">♻️ Reciclaje (+12)</button>
+</div>
+<p>Puntos actuales: <b id="pts"></b></p>
+</section>
+<section class="card"><h2>Historial de puntos</h2><div id="hist"></div></section>
+<section class="card" id="adminPanel" style="display:none"><h2>Administración de puntos (admin)</h2>
+<div class="field"><label>Usuario</label><select id="uSel"></select></div>
+<div class="field"><label>Puntos a sumar/restar</label><input id="ajuste" type="number" value="0"></div>
+<div class="field"><label>Motivo</label><input id="motivoAj" placeholder="Corrección"></div>
+<button class="btn" onclick="ajustar()">Aplicar corrección</button>
+</section>
+</main></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase.js"></script><script src="storage.js"></script><script src="app.js"></script>
+<script>
+window.addEventListener('appReady', async (e) => {
+  const {ctrl, user, toast} = e.detail;
+  async function completar(nombre,pts){
+    const us=await Users.all(),u=us.find(x=>x.id===ctrl);
+    u.puntos=(u.puntos||0)+pts; await Users.update(u);
+    await Actividades.add(u.nombre, nombre, pts, ctrl, u.control);
+    Notifs.add(ctrl,'⭐','Puntos asignados',`Ganaste ${pts} puntos por ${nombre}.`);
+    toast('Actividad registrada'); render();
+  }
+  async function ajustar(){
+    if(!confirm('¿Aplicar corrección de puntos?')) return;
+    const id=document.getElementById('uSel').value, pts=parseInt(document.getElementById('ajuste').value)||0, motivo=document.getElementById('motivoAj').value||'Corrección';
+    const us=await Users.all(),u=us.find(x=>x.id===id);
+    if(!u) return toast('Usuario no encontrado');
+    u.puntos=(u.puntos||0)+pts; await Users.update(u);
+    await Actividades.add(u.nombre, motivo, pts, id, u.control);
+    toast('Corrección aplicada'); render();
+  }
+  async function render(){
+    const us=await Users.all(), u=us.find(x=>x.id===ctrl);
+    document.getElementById('pts').textContent=u?u.puntos||0:0;
+    const l=await Actividades.list();
+    const lista=user.rol==='admin'?l:l.filter(a=>a.usuario===u.nombre);
+    document.getElementById('hist').innerHTML=lista.length?`<table class="table"><thead><tr><th>Fecha</th><th>Usuario</th><th>Actividad</th><th>Puntos</th></tr></thead><tbody>`+lista.map(a=>`<tr><td>${new Date(a.fecha).toLocaleDateString('es-MX')}</td><td>${a.usuario}</td><td>${a.actividad}</td><td>${a.puntos}</td></tr>`).join('')+`</tbody></table>`:'<p class="empty">Sin movimientos.</p>';
+    if(user.rol==='admin'){
+      document.getElementById('adminPanel').style.display='block';
+      const sel=document.getElementById('uSel');
+      sel.innerHTML=(await Users.all()).map(x=>`<option value="${x.id}">${x.nombre}</option>`).join('');
+    }
+  }
+  const esGestor=user.rol==='admin'||user.rol==='nutriologo';
+  if(esGestor){
+    document.getElementById('secCompletar').style.display='block';
+    document.getElementById('btnsCompletar').style.display='flex';
+  }
+  window.completar=completar;
+  window.ajustar=ajustar;
+  render();
+});
+</script>
+</body></html>

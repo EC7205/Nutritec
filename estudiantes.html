@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Estudiantes · Nutritec</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"></head>
+<body data-page="estudiantes"><div class="app"><aside id="sidebar"></aside><div class="main"><header class="top" id="topbar"></header>
+<main>
+<section class="card"><h1 style="margin-bottom:16px">👥 Estudiantes</h1>
+<p class="empty" style="margin-bottom:12px">Consulta de nombre, matrícula, grupo, citas, actividades, puntos y progreso. La información nutricional se limita al personal autorizado y al estudiante correspondiente.</p>
+<div class="field"><label>Buscar estudiante</label><input id="filtroEst" placeholder="Nombre, correo o matrícula"></div>
+<div id="contenido"></div>
+</section>
+</main></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase.js"></script><script src="storage.js"></script><script src="app.js"></script>
+<script>
+window.addEventListener('appReady', async (e) => {
+  const {ctrl, user, toast} = e.detail;
+  const cont=document.getElementById('contenido');
+  async function render(){
+    const q=(document.getElementById('filtroEst')?.value||'').toLowerCase();
+    const users=await Users.all();
+    const esGestor=user.rol==='admin'||user.rol==='nutriologo';
+    let lista=esGestor?users.filter(u=>u.rol==='alumno'||!u.rol):[user];
+    if(q) lista=lista.filter(u=>(u.nombre+u.correo+(u.control||'')).toLowerCase().includes(q));
+    const citas=await Citas.all();
+    cont.innerHTML=`<table class="table"><thead><tr><th>Nombre</th><th>Correo</th><th>Matrícula</th><th>Grupo</th><th>Carrera</th><th>Puntos</th><th>Citas</th></tr></thead><tbody>`+
+    lista.map(u=>{
+      const c=citas.filter(x=>x.control===(u.id||u.control)).length;
+      return `<tr><td>${u.nombre}</td><td>${u.correo}</td><td>${u.control||'Pendiente'}</td><td>${u.grupo||'-'}</td><td>${u.carrera||'-'}</td><td>${u.puntos||0}</td><td>${c}</td></tr>`;
+    }).join('')+`</tbody></table>`;
+    if(user.rol==='alumno'){
+      const f=document.createElement('div'); f.style.marginTop='16px';
+      f.innerHTML=`<h3>Mi perfil</h3><form id="gForm"><div class="field"><label>Grupo</label><input id="gGrupo" value="${user.grupo||''}"></div><button class="btn">Guardar grupo</button></form>`;
+      cont.append(f);
+      document.getElementById('gForm').onsubmit=async ev=>{ev.preventDefault();const us=await Users.all(),u=us.find(x=>x.id===ctrl);u.grupo=document.getElementById('gGrupo').value;await Users.update(u);toast('Grupo guardado');render()};
+    }
+  }
+  render();
+  document.getElementById('filtroEst')?.addEventListener('input',render);
+});
+</script>
+</body></html>

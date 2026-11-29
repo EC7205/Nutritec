@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Registro · Nutritec</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"></head>
+<body class="auth"><div class="card">
+<div class="brand"><img class="mascot" src="logo.png" alt="" onerror="this.remove()"><b>Nutritec</b><small>Nutrición y Bienestar</small></div>
+<h1>Crear cuenta</h1><p class="sub">Solo para alumnos del Tecnológico de Celaya.</p>
+<div id="msg" class="msg" role="alert"></div>
+<form id="formReg">
+<div class="field"><label for="nombre">Nombre completo</label><input id="nombre" required autocomplete="name"></div>
+<div class="field"><label for="control">Número de control</label><input id="control" required placeholder="A01234567"></div>
+<div class="field"><label for="correo">Correo institucional</label><input id="correo" type="email" required pattern=".*@itcelaya\.edu\.mx" placeholder="a01234567@itcelaya.edu.mx"></div>
+<div class="field"><label for="pw">Contraseña</label><input id="pw" type="password" required autocomplete="new-password"></div>
+<div class="field"><label for="pw2">Confirmar contraseña</label><input id="pw2" type="password" required autocomplete="new-password"></div>
+<button class="btn">Crear cuenta</button></form>
+<p class="alt">¿Ya tienes cuenta? <a href="index.html">Inicia sesión</a></p></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase.js"></script><script src="storage.js"></script><script src="auth.js"></script></body></html>

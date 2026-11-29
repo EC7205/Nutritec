@@ -1,0 +1,65 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gestión de usuarios · Nutritec</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"></head>
+<body data-page="usuarios"><div class="app"><aside id="sidebar"></aside><div class="main"><header class="top" id="topbar"></header>
+<main>
+<section class="card"><h1 style="margin-bottom:16px">👤 Gestión de usuarios</h1>
+<p class="empty" style="margin-bottom:12px">Solo administrador. Permite agregar y editar nutriólogos y alumnos.</p>
+<div id="msg" class="msg" role="alert"></div>
+</section>
+<section class="card"><h2>Agregar usuario</h2>
+<form id="formUser">
+<div class="field"><label>Rol</label><select id="uRol" required><option value="alumno">Alumno</option><option value="nutriologo">Nutriólogo</option></select></div>
+<div class="field"><label>Nombre completo</label><input id="uNombre" required></div>
+<div class="field" id="grpControl"><label>Número de control</label><input id="uControl" placeholder="A01234567"></div>
+<div class="field"><label>Correo</label><input id="uCorreo" type="email" required></div>
+<div class="field"><label>Contraseña inicial</label><input id="uPw" type="password" required></div>
+<button class="btn">Crear usuario</button>
+</form>
+</section>
+<section class="card"><h2>Alumnos</h2><div id="tblAlumnos"></div></section>
+<section class="card"><h2>Nutriólogos</h2><div id="tblNutris"></div></section>
+</main></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase.js"></script><script src="storage.js"></script><script src="app.js"></script>
+<script>
+window.addEventListener('appReady', async (e) => {
+  const {user, toast} = e.detail;
+  if (user.rol !== 'admin') { location.href='inicio.html'; return; }
+  const msg=document.getElementById('msg');
+  const show=(t,cls)=>{msg.textContent=t;msg.className='msg '+cls;};
+  async function render(){
+    const users=await Users.all();
+    const alumnos=users.filter(u=>u.rol==='alumno');
+    const nutris=users.filter(u=>u.rol==='nutriologo');
+    document.getElementById('tblAlumnos').innerHTML = alumnos.length? `<table class="table"><thead><tr><th>Nombre</th><th>Control</th><th>Correo</th></tr></thead><tbody>`+alumnos.map(u=>`<tr><td>${u.nombre}</td><td>${u.control}</td><td>${u.correo}</td></tr>`).join('')+`</tbody></table>`:'<p class="empty">Sin alumnos.</p>';
+    document.getElementById('tblNutris').innerHTML = nutris.length? `<table class="table"><thead><tr><th>Nombre</th><th>Correo</th></tr></thead><tbody>`+nutris.map(u=>`<tr><td>${u.nombre}</td><td>${u.correo}</td></tr>`).join('')+`</tbody></table>`:'<p class="empty">Sin nutriólogos.</p>';
+  }
+  document.getElementById('uRol').addEventListener('change', ()=>{
+    document.getElementById('grpControl').style.display = document.getElementById('uRol').value==='alumno'?'block':'none';
+  });
+  document.getElementById('formUser').onsubmit = async (ev)=>{
+    ev.preventDefault();
+    const rol=document.getElementById('uRol').value;
+    const nombre=document.getElementById('uNombre').value.trim();
+    const correo=document.getElementById('uCorreo').value.trim().toLowerCase();
+    const pw=document.getElementById('uPw').value;
+    const control=document.getElementById('uControl').value.trim().toUpperCase() || correo.split('@')[0].toUpperCase();
+    if(pw.length<6) return show('Contraseña mínimo 6 caracteres.','err');
+    const {data, error} = await Auth.signUp(correo, pw, nombre, control);
+    if (error) return show(error.message||'Error al crear.','err');
+    if (rol==='nutriologo') {
+      // convertir alumno creado en nutriologo: borrar de alumno, insertar en nutriologo
+      await sb().from('alumno').delete().eq('no_control', control);
+      await sb().from('nutriologo').insert({id_nut: data.user.id, nombre, correo, contrasena: pw});
+    }
+    if (!data.session) {
+      show('Usuario creado. Revisa el correo para confirmar y luego inicia sesión.','ok');
+      return;
+    }
+    // cerrar sesión del nuevo usuario y volver a admin
+    await Auth.signOut();
+    show('Usuario creado. Inicia sesión de nuevo como admin.','ok');
+    setTimeout(()=>location.href='index.html',1500);
+  };
+  render();
+});
+</script>
+</body></html>

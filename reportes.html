@@ -1,0 +1,40 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reportes y estadísticas · Nutritec</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"></head>
+<body data-page="reportes"><div class="app"><aside id="sidebar"></aside><div class="main"><header class="top" id="topbar"></header>
+<main>
+<section class="card"><h1 style="margin-bottom:16px">📊 Reportes y estadísticas</h1>
+<div class="card-grid" id="stats"></div>
+</section>
+<section class="card"><h2>Citas</h2><div id="citas"></div></section>
+<section class="card"><h2>Actividades y puntos</h2><div id="act"></div></section>
+</main></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase.js"></script><script src="storage.js"></script><script src="app.js"></script>
+<script>
+window.addEventListener('appReady', async (e) => {
+  const {ctrl, user} = e.detail;
+  const citas=await Citas.all();
+  const acts=await Actividades.list();
+  const esGestor=user.rol==='admin'||user.rol==='nutriologo';
+  const scopeCitas=esGestor?citas:citas.filter(c=>c.control===ctrl);
+  const programadas=scopeCitas.filter(c=>!c.estado||c.estado==='programada').length;
+  const asistidas=scopeCitas.filter(c=>c.estado==='asistida').length;
+  const canceladas=scopeCitas.filter(c=>c.estado==='cancelada').length;
+  const pct=scopeCitas.length?Math.round(asistidas/scopeCitas.length*100):0;
+  document.getElementById('stats').innerHTML=
+   `<div class="stat-card"><h4>Citas programadas</h4><div class="val">${programadas}</div></div>`+
+   `<div class="stat-card"><h4>Citas realizadas</h4><div class="val">${asistidas}</div></div>`+
+   `<div class="stat-card"><h4>Citas canceladas</h4><div class="val">${canceladas}</div></div>`+
+   `<div class="stat-card"><h4>Porcentaje de asistencia</h4><div class="val">${pct}%</div></div>`;
+  const porUsuario={};
+  scopeCitas.forEach(c=>{porUsuario[c.control]=(porUsuario[c.control]||0)+1});
+  document.getElementById('citas').innerHTML=esGestor?`<table class="table"><thead><tr><th>Estudiante</th><th>Citas</th></tr></thead><tbody>`+Object.keys(porUsuario).map(k=>{const u=Users.all().then(us=>us.find(x=>x.id===k||x.control===k));return `<tr><td>${k}</td><td>${porUsuario[k]}</td></tr>`}).join('')+`</tbody></table>`:'<p class="empty">Tus citas: '+scopeCitas.length+'</p>';
+  const users=await Users.all();
+  document.getElementById('citas').innerHTML=esGestor?`<table class="table"><thead><tr><th>Estudiante</th><th>Citas</th></tr></thead><tbody>`+Object.keys(porUsuario).map(k=>{const u=users.find(x=>x.id===k||x.control===k);return `<tr><td>${u?u.nombre:k}</td><td>${porUsuario[k]}</td></tr>`}).join('')+`</tbody></table>`:'<p class="empty">Tus citas: '+scopeCitas.length+'</p>';
+  const ptsTot=esGestor?users.reduce((s,u)=>s+(u.puntos||0),0):(users.find(x=>x.id===ctrl)?.puntos||0);
+  const scopeActs=esGestor?acts:acts.filter(a=>a.usuario===(users.find(x=>x.id===ctrl)?.nombre));
+  document.getElementById('act').innerHTML=
+   `<p>Actividades completadas: <b>${scopeActs.length}</b></p>`+
+   `<p>Puntos acumulados: <b>${ptsTot}</b></p>`+
+   `<p>Participación: <b>${esGestor?users.filter(u=>(u.puntos||0)>0).length: (ptsTot>0?'Sí':'No')}</b> ${esGestor?'estudiantes':''}</p>`;
+});
+</script>
+</body></html>

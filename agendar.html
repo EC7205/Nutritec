@@ -1,0 +1,11 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Agendar cita · Nutritec</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"></head>
+<body data-page="citas"><div class="app"><aside id="sidebar"></aside><div class="main"><header class="top" id="topbar"></header>
+<main>
+<div class="agenda"><section class="card"><div class="field"><label>Nutriólogo</label><select id="nutriSel"></select></div><div class="cal-h"><button id="prev" aria-label="Mes anterior">‹</button><span id="mesTitulo"></span><button id="next" aria-label="Mes siguiente">›</button></div><div class="grid" id="cal"></div></section>
+<section class="card"><h2>Horarios disponibles</h2><div class="slots" id="slots"></div><button class="btn" id="confirmar" style="width:100%;justify-content:center">Confirmar cita</button><div id="bloqueo" style="margin-top:10px"></div></section></div>
+<section class="card mine"><h2>Mis próximas citas</h2><ul id="mine"></ul></section>
+<section class="card"><h2>Historial de citas</h2><ul id="hist"></ul></section>
+<section class="card" id="dispo" style="display:none"><h2>Mi disponibilidad</h2><p class="empty">Selecciona los días y horas en que atiendes.</p><div id="dispoDays"></div><div id="dispoHours"></div><button class="btn" id="saveDispo" style="margin-top:10px">Guardar disponibilidad</button></section>
+<section class="card" id="gestion" style="display:none"><h2>Gestión de citas (personal)</h2><div class="field"><label>Filtrar citas</label><input id="filtroCitas" placeholder="Estudiante, fecha o estado"></div><div id="todas"></div></section>
+</main></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase.js"></script><script src="storage.js"></script><script src="app.js"></script><script src="agendar.js"></script></body></html>

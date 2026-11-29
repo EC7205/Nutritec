@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Seguridad y privacidad · Nutritec</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"></head>
+<body data-page="seguridad"><div class="app"><aside id="sidebar"></aside><div class="main"><header class="top" id="topbar"></header>
+<main>
+<section class="card"><h1 style="margin-bottom:16px">🔒 Seguridad y privacidad</h1>
+<p class="empty" style="margin-bottom:12px">Control de acceso, permisos del personal y protección de datos personales, nutricionales y del historial de citas.</p>
+<div class="card-grid">
+<div class="stat-card"><h4>Rol actual</h4><div class="val" style="font-size:1.2rem" id="rolActual"></div></div>
+<div class="stat-card"><h4>Usuario</h4><div class="val" style="font-size:1.2rem" id="usrActual"></div></div>
+</div>
+<h3>Permisos por rol</h3>
+<ul class="activity-list">
+<li><b>Alumno:</b> solicitar/consultar citas, completar actividades, revisar puntos, observar Lince Racha.</li>
+<li><b>Nutriólogo:</b> administrar disponibilidad y consultar citas asignadas.</li>
+<li><b>Administrador:</b> gestionar módulos generales y consultar reportes.</li>
+</ul>
+<p class="empty">La información nutricional se limita al personal autorizado y al estudiante correspondiente. No se muestra en el tablero general ni en reportes públicos.</p>
+</section>
+<section class="card"><h2>Cambiar contraseña</h2>
+<form id="pwForm">
+<div class="field"><label>Contraseña actual</label><input id="pwAct" type="password" required></div>
+<div class="field"><label>Nueva contraseña</label><input id="pwNueva" type="password" required></div>
+<button class="btn">Actualizar</button>
+</form>
+</section>
+</main></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase.js"></script><script src="storage.js"></script><script src="app.js"></script>
+<script>
+window.addEventListener('appReady', async (e) => {
+  const {user, toast} = e.detail;
+  document.getElementById('rolActual').textContent=user.rol;
+  document.getElementById('usrActual').textContent=user.nombre;
+  document.getElementById('pwForm').onsubmit=async ev=>{
+    ev.preventDefault();
+    const act=document.getElementById('pwAct').value, nueva=document.getElementById('pwNueva').value;
+    if(nueva.length<6) return toast('Mínimo 6 caracteres');
+    const us=await Users.all(), u=us.find(x=>x.id===ctrl);
+    if(!u || u.pw!==act) return toast('Contraseña actual incorrecta');
+    const {error} = await sb().auth.updateUser({password:nueva});
+    if(error) return toast('Error: '+error.message);
+    u.pw=nueva; await Users.update(u);
+    toast('Contraseña actualizada');
+  };
+});
+</script>
+</body></html>

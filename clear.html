@@ -1,0 +1,8 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Limpiar sesión</title></head>
+<body style="font-family:sans-serif;padding:40px;text-align:center">
+<h1>Limpiando sesión...</h1>
+<script>
+try { localStorage.clear(); sessionStorage.clear(); document.write('<p>Sesión limpiada. <a href="index.html">Ir al login</a></p>'); }
+catch(e){ document.write('<p>Error: '+e.message+'</p>'); }
+</script>
+</body></html>

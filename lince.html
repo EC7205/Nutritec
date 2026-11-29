@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lince Racha · Nutritec</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"></head>
+<body data-page="lince"><div class="app"><aside id="sidebar"></aside><div class="main"><header class="top" id="topbar"></header>
+<main>
+<section class="card"><h1 style="margin-bottom:16px">🐾 Lince Racha</h1>
+<div class="lince-panel"><img class="mascot" src="lince.png" alt="Lince Racha" onerror="this.remove()">
+<div>
+<p>Nivel: <b id="nivel"></b></p>
+<p>Racha actual: <b id="racha"></b> días</p>
+<p>Puntos: <b id="pts"></b></p>
+<p id="msg"></p>
+</div></div>
+</section>
+<section class="card"><h2>Evolución y accesorios</h2>
+<ul class="activity-list">
+<li> Nivel 1: Lince básico</li>
+<li> Nivel 2 (50 pts): Pañuelo institucional</li>
+<li> Nivel 3 (100 pts): Gorra deportiva</li>
+<li> Nivel 4 (150 pts): Mochila nutricional</li>
+</ul>
+<p class="empty">Los accesorios y recompensas se desbloquean conforme el estudiante acumula puntos.</p>
+</section>
+<section class="card"><h2>Mensajes motivacionales</h2>
+<ul class="activity-list" id="msgs"></ul>
+</section>
+</main></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase.js"></script><script src="storage.js"></script><script src="app.js"></script>
+<script>
+window.addEventListener('appReady', (e) => {
+  const {user, racha} = e.detail;
+  const nivel=Math.floor((user.puntos||0)/50)+1;
+  document.getElementById('nivel').textContent=nivel;
+  document.getElementById('racha').textContent=racha;
+  document.getElementById('pts').textContent=user.puntos||0;
+  const msgs=['¡Sigue cuidando tu salud!','Tu constancia suma.','Cada cita cuenta.','¡Vas por buen camino!','Un día a la vez.'];
+  document.getElementById('msg').textContent=msgs[racha%msgs.length];
+  document.getElementById('msgs').innerHTML=msgs.map(m=>`<li>${m}</li>`).join('');
+});
+</script>
+</body></html>
